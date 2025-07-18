@@ -40,6 +40,7 @@ extern string utf8_to_sjis(string src);
 unsigned utf8_char_to_sjis(char *dst, const char *_src, const char **out);
 unsigned utf8_sjis_char_length(const char *_src, const char **out);
 size_t utf8_sjis_length(const char *src);
+unsigned unicode_to_sjis(unsigned u);
 
 extern bool sjis_char_is_valid(const char *src);
 extern int   sjis_index(const char *src, int index);

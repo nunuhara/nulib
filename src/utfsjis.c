@@ -119,7 +119,7 @@ string sjis_to_utf8(string src)
 	return sjis_to_utf8_internal(src, string_length(src));
 }
 
-static int unicode_to_sjis(int u) {
+unsigned unicode_to_sjis(unsigned u) {
 	for (int b1 = 0x81; b1 <= 0xff; b1++) {
 		if (b1 >= 0xa0 && b1 <= 0xdf)
 			continue;
@@ -162,7 +162,7 @@ unsigned utf8_char_to_sjis(char *dst, const char *_src, const char **out)
 		return 1;
 	}
 	// zenkaku
-	int c = unicode_to_sjis(u);
+	unsigned c = unicode_to_sjis(u);
 	if (c) {
 		dst[0] = c >> 8;
 		dst[1] = c & 0xff;
