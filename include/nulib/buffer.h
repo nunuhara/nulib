@@ -287,4 +287,13 @@ static inline unsigned bitbuffer_read_zeros(struct bitbuffer *b, int limit)
 	return zeros;
 }
 
+static inline unsigned bitbuffer_read_ones(struct bitbuffer *b, int limit)
+{
+	unsigned ones = 0;
+	for (int i = 0; i < limit && bitbuffer_read_bit(b); i++) {
+		ones++;
+	}
+	return ones;
+}
+
 #endif // NULIB_BUFFER_H
