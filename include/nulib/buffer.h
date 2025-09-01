@@ -242,9 +242,9 @@ static inline void buffer_align(struct buffer *r, int p)
 struct bitbuffer {
 	uint8_t *buf;
 	size_t buf_size;
-	int index;
-	int current;
-	int mask;
+	unsigned index;
+	unsigned current;
+	unsigned mask;
 };
 
 static inline void bitbuffer_init(struct bitbuffer *buf, uint8_t *data, size_t data_size)
