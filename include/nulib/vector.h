@@ -61,9 +61,15 @@ int main() {
 	} while (0)
 
 #define vector_foreach(var, vec) \
-	for (__typeof__(var) *__i = (vec).a; (__i - (vec).a < (vec).n) && (var = *__i, true); __i++)
+	for (__typeof__(var) *__i = (vec).a; ((size_t)(__i - (vec).a) < (vec).n) && (var = *__i, true); __i++)
+
+#define vector_foreach_reverse(var, vec) \
+	for (__typeof__(var) *__i = (vec).a + ((vec.n) - 1); (__i >= (vec).a) && (var = *__i, true); __i--)
 
 #define vector_foreach_p(var, vec) \
-	for (var = (vec).a; var - (vec).a < (vec).n; var++)
+	for (var = (vec).a; (size_t)(var - (vec).a) < (vec).n; var++)
+
+#define vector_foreach_reverse_p(var, vec) \
+	for (var = (vec).a + ((vec.n) - 1); var >= (vec).a; var--)
 
 #endif // NULIB_VECTOR_H
