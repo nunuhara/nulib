@@ -42,6 +42,8 @@ struct command {
 	struct command_option options[COMMAND_MAX_OPTIONS];
 };
 
+void command_set_program_name(const char *name);
+void command_set_program_version(const char *version);
 void command_print_usage(struct command *cmd) attr_nonnull;
 int command_getopt(int argc, char *argv[], struct command *cmd) attr_nonnull_arg(3);
 _Noreturn void command_usage_error(struct command *cmd, const char *fmt, ...) attr_nonnull_arg(1, 2);

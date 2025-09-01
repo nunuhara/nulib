@@ -21,6 +21,19 @@
 #include "nulib.h"
 #include "nulib/command.h"
 
+static const char *program_name = "Unknown";
+static const char *program_version = "unknown";
+
+void command_set_program_name(const char *name)
+{
+	program_name = name;
+}
+
+void command_set_program_version(const char *version)
+{
+	program_version = version;
+}
+
 void command_print_usage(struct command *cmd)
 {
 	// flatten command path
@@ -87,6 +100,11 @@ void command_print_usage(struct command *cmd)
 	}
 }
 
+void print_version(void)
+{
+	printf("%s - version %s\n", program_name, program_version);
+}
+
 _Noreturn void command_usage_error(struct command *cmd, const char *fmt, ...)
 {
 	command_print_usage(cmd);
@@ -98,7 +116,8 @@ _Noreturn void command_usage_error(struct command *cmd, const char *fmt, ...)
 }
 
 enum {
-	LOPT_HELP = -2
+	LOPT_HELP = -2,
+	LOPT_VERSION = -3,
 };
 
 int command_getopt(int argc, char *argv[], struct command *cmd)
@@ -128,10 +147,10 @@ int command_getopt(int argc, char *argv[], struct command *cmd)
 		}
 		// TODO: allow user to specify common options
 		long_opts[nr_opts++] = (struct option) { "help",            no_argument,       NULL, LOPT_HELP };
-		//long_opts[nr_opts++] = (struct option) { "version",         no_argument,       NULL, LOPT_VERSION };
+		long_opts[nr_opts++] = (struct option) { "version",         no_argument,       NULL, LOPT_VERSION };
 		long_opts[nr_opts] = (struct option) { 0, 0, 0, 0 };
 		short_opts[nr_short_opts++] = 'h';
-		//short_opts[nr_short_opts++] = 'v';
+		short_opts[nr_short_opts++] = 'v';
 		short_opts[nr_short_opts] = '\0';
 		initialized = true;
 	}
@@ -143,11 +162,11 @@ int command_getopt(int argc, char *argv[], struct command *cmd)
 	case LOPT_HELP:
 		command_print_usage(cmd);
 		exit(0);
+	case 'v':
+	case LOPT_VERSION:
+		print_version();
+		exit(0);
 	// TODO: allow user to specify common options
-	//case 'v':
-	//case LOPT_VERSION:
-	//	print_version();
-	//	exit(0);
 	//case LOPT_INPUT_ENCODING:
 	//	set_input_encoding(optarg);
 	//	break;
@@ -180,6 +199,9 @@ int command_execute(struct command *cmd, int argc, char *argv[])
 			return command_execute(cmd->commands[i], argc-1, argv+1);
 		}
 	}
+
+	// XXX: handle common options
+	command_getopt(argc, argv, cmd);
 
 	command_usage_error(cmd, "Unrecognized command: %s", argv[1]);
 }
