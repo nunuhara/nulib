@@ -18,10 +18,8 @@
 #define NULIB_VECTOR_H
 
 /*
- * Wrapper around kvec (from klib). This just changes function names.
+ * Based on kvec.h (from klib).
  */
-
-#include "kvec.h"
 
 /* An example:
 
@@ -39,20 +37,48 @@ int main() {
 */
 
 #define vector_initializer {0}
-
-#define vector_t kvec_t
-#define vector_init kv_init
-#define vector_destroy kv_destroy
-#define vector_a kv_a
-#define vector_A kv_A
-#define vector_set kv_set
-#define vector_pop kv_pop
-#define vector_length kv_size
+#define define_vector_t(name, type) struct name { size_t n, m; type *a; }
+#define vector_t(type) struct { size_t n, m; type *a; }
+#define vector_init(v) ((v).n = (v).m = 0, (v).a = 0)
+#define vector_destroy(v) free((v).a)
+#define vector_A(v, i) ((v).a[(i)])
+#define vector_pop(v) ((v).a[--(v).n])
+#define vector_length(v) ((v).n)
 #define vector_empty(v) (vector_length(v) == 0)
-#define vector_capacity kv_max
-#define vector_set_capacity kv_resize
-#define vector_push kv_push
-#define vector_pushp kv_pushp
+#define vector_capacity(v) ((v).m)
+
+#define vector_set_capacity(type, v, s)  ((v).m = (s), (v).a = (type*)xrealloc((v).a, sizeof(type) * (v).m))
+
+#define vector_copy(type, v1, v0) do { \
+		if ((v1).m < (v0).n) kv_resize(type, v1, (v0).n); \
+		(v1).n = (v0).n; \
+		memcpy((v1).a, (v0).a, sizeof(type) * (v0).n); \
+	} while (0)
+
+#define vector_push(type, v, x) do { \
+		if ((v).n == (v).m) { \
+			(v).m = (v).m? (v).m<<1 : 2; \
+			(v).a = (type*)xrealloc((v).a, sizeof(type) * (v).m); \
+		} \
+		(v).a[(v).n++] = (x); \
+	} while (0)
+
+#define vector_pushp(type, v) ((((v).n == (v).m)? \
+			   ((v).m = ((v).m? (v).m<<1 : 2), \
+				(v).a = (type*)xrealloc((v).a, sizeof(type) * (v).m), 0) \
+			   : 0), ((v).a + ((v).n++)))
+
+#define vector_a(type, v, i) (((v).m <= (size_t)(i)? \
+			  ((v).m = (v).n = (i) + 1, kv_roundup32((v).m), \
+			   (v).a = (type*)xrealloc((v).a, sizeof(type) * (v).m), 0) \
+			  : (v).n <= (size_t)(i)? (v).n = (i) + 1 \
+			  : 0), (v).a[(i)])
+
+#define vector_set(type, v, i, val) (((v).m <= (size_t)(i)? \
+			  ((v).m = (v).n = (i) + 1, kv_roundup32((v).m), \
+			   (v).a = (type*)xrealloc((v).a, sizeof(type) * (v).m), 0) \
+			  : (v).n <= (size_t)(i)? (v).n = (i) + 1 \
+			  : 0), (v).a[(i)] = val)
 
 #define vector_resize(t, v, n) \
 	do { \
