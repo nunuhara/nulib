@@ -86,6 +86,13 @@ int main() {
 		vector_length(v) = n; \
 	} while (0)
 
+#define vector_delete(v, i) \
+	do { \
+		size_t __i = i; \
+		memmove((v).a+__i, (v).a+__i+1, sizeof((v).a[0])*(vector_length(v)-(__i+1))); \
+		(v).n--; \
+	} while (0)
+
 #define vector_foreach(var, vec) \
 	for (__typeof__(var) *__i = (vec).a; ((size_t)(__i - (vec).a) < (vec).n) && (var = *__i, true); __i++)
 
